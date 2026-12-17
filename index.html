@@ -557,7 +557,7 @@
         try {
           if (!this.photos || this.photos.length === 0) return;
 
-          // Pick initial distinct random indices when possible
+          // Pick initial distinct random indices across all carousels when possible
           const firstLeft = Math.floor(Math.random() * this.photos.length);
           const firstRight = this.pickRandomIndex(firstLeft, [firstLeft]);
           const firstThird = this.pickRandomIndex(firstRight, [firstLeft, firstRight]);
@@ -748,6 +748,14 @@
         const previousIndex = carousel.currentIndex;
         if (nextIndex === previousIndex) return;
 
+        // Ensure no other carousel is currently displaying nextIndex
+        const activeCount = this.getActiveCarouselCount();
+        for (let i = 0; i < activeCount; i++) {
+          if (this.carousels[i] !== carousel && this.carousels[i].currentIndex === nextIndex) {
+            return;
+          }
+        }
+
         carousel.currentIndex = nextIndex;
         const prevSlide = carousel.slideElements[previousIndex];
         const nextSlide = carousel.slideElements[nextIndex];
@@ -777,24 +785,31 @@
           this.cycleCount = (this.cycleCount + 1) % this.cycleFadeOrders.length;
           const activeOrder = baseOrder.filter((idx) => idx < activeCount);
 
-          const getExcludedIndices = (targetIdx) => {
-            const excluded = [];
+          // Track indices already assigned or currently shown across visible panels
+          // during this transition cycle so two carousels never land on the same image
+          const getExcludedIndices = (targetIdx, reservedIndices) => {
+            const excluded = new Set(reservedIndices);
             for (let i = 0; i < activeCount; i++) {
               if (i !== targetIdx) {
-                excluded.push(this.carousels[i].currentIndex);
+                excluded.add(this.carousels[i].currentIndex);
               }
             }
-            return excluded;
+            return Array.from(excluded);
           };
+
+          const reservedForCycle = new Set();
 
           activeOrder.forEach((carouselIdx, step) => {
             const delayMs = step * 950;
+            const excludedNow = getExcludedIndices(carouselIdx, reservedForCycle);
+            const nextIdx = this.pickRandomIndex(
+              this.carousels[carouselIdx].currentIndex,
+              excludedNow
+            );
+            reservedForCycle.add(nextIdx);
+
             setTimeout(() => {
               if (carouselIdx >= this.getActiveCarouselCount()) return;
-              const nextIdx = this.pickRandomIndex(
-                this.carousels[carouselIdx].currentIndex,
-                getExcludedIndices(carouselIdx)
-              );
               this.transitionCarouselSlide(this.carousels[carouselIdx], nextIdx);
               this.updateMetadata();
             }, delayMs);
