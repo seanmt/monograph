@@ -710,7 +710,9 @@
           const availWidth = Math.max(200, mainRect.width - padX);
           const availHeight = Math.max(120, mainRect.height - padY - controlsHeight);
 
-          const maxWrapperWidth = window.innerWidth >= 1440 ? 1560 : (window.innerWidth >= 1280 ? 1360 : 1120);
+          const maxWrapperWidth = activeCount >= 3
+            ? Math.max(1800, availWidth)
+            : (window.innerWidth >= 1440 ? 1560 : (window.innerWidth >= 1280 ? 1360 : 1120));
           const totalWidthCap = Math.min(availWidth, maxWrapperWidth);
 
           const panelWidthFromWidth = Math.max(80, (totalWidthCap - gapPx * (activeCount - 1)) / activeCount);
