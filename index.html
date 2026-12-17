@@ -1,26 +1,887 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>SeanMT.com</title>
-     <meta charset="UTF-8" />
-     <meta http-equiv="refresh" content="0; URL=https://www.flickr.com/people/seanmt/" />
-   </head>
-   <body>
-       
-<script type="text/javascript">
-var sc_project=2286860; 
-var sc_invisible=1; 
-var sc_security="b238412d"; 
-</script>
-<script type="text/javascript"
-src="https://www.statcounter.com/counter/counter.js"
-async></script>
-<noscript><div class="statcounter"><a title="Web Analytics"
-href="https://statcounter.com/" target="_blank"><img
-class="statcounter"
-src="https://c.statcounter.com/2286860/0/b238412d/1/"
-alt="Web Analytics"
-referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sean MT — Street Scenes</title>
 
-   </body>
+  <!-- Google Fonts: Inter, Cormorant Garamond & Sedgwick Ave Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind Custom Configuration -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Cormorant Garamond', 'serif'],
+            graffiti: ['"Sedgwick Ave Display"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#09090b',
+            charcoal: '#121215',
+            ash: '#71717a',
+            bone: '#e4e4e7',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base dark gallery atmosphere & prevent horizontal or vertical overflow */
+    html, body {
+      background-color: #09090b;
+      color: #e4e4e7;
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Smooth crossfade layers for static photography frames */
+    .photo-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transform: none;
+      transition: opacity 3.8s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .photo-slide.is-active {
+      opacity: 1;
+      transform: none;
+      z-index: 2;
+    }
+
+    .photo-slide.is-exiting {
+      opacity: 0;
+      transform: none;
+      z-index: 1;
+    }
+
+    /* Subtle progress bar animation */
+    @keyframes progressFill {
+      0% { transform: scaleX(0); }
+      100% { transform: scaleX(1); }
+    }
+
+    .progress-bar-animate {
+      transform-origin: left center;
+      animation: progressFill var(--interval-duration, 5500ms) linear forwards;
+    }
+
+    /* Overlay modal transitions */
+    .overlay-panel {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .overlay-panel.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    /* Right-click copyright tooltip over gallery stage */
+    .context-copyright-tooltip {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      background: rgba(18, 18, 21, 0.94);
+      color: #e4e4e7;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-family: Inter, sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      white-space: nowrap;
+    }
+
+    .context-copyright-tooltip.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body id="top" class="h-dvh max-h-dvh w-full overflow-hidden bg-obsidian text-bone flex flex-col justify-between selection:bg-zinc-800 selection:text-white">
+
+  <!-- =====================================================================
+       MINIMALIST HEADER: Brand Mark & Understated Navigation
+       ===================================================================== -->
+  <header class="w-full px-5 sm:px-10 md:px-12 pt-5 sm:pt-7 pb-3 sm:pb-4 flex items-center justify-between gap-2 sm:gap-4 z-20 shrink-0">
+    <!-- Top-Left Brand Mark -->
+    <a href="#top" aria-label="Sean MT - Street Scenes" class="inline-flex items-baseline gap-2 sm:gap-3 text-zinc-200 hover:text-white transition-colors duration-300 focus:outline-none whitespace-nowrap shrink-0 origin-left scale-[0.88] sm:scale-[0.96] md:scale-[0.98]">
+      <span class="font-graffiti uppercase text-lg sm:text-xl leading-none tracking-[-0.08em] translate-y-[2.5px] whitespace-nowrap">
+        <span class="text-[1.24em] inline-block leading-none">S</span><span class="text-[0.78em] inline-block -translate-y-[0.06em]">EA</span><span class="text-[0.8em] inline-block leading-none -translate-y-[0.06em]">N</span> M<span class="text-[1.14em] inline-block leading-none">T</span>
+      </span>
+      <span class="text-zinc-600 text-xs sm:text-sm shrink-0">&mdash;</span>
+      <span class="text-[11px] sm:text-xs tracking-[0.14em] sm:tracking-[0.2em] uppercase text-zinc-400 whitespace-nowrap">Street Scenes</span>
+    </a>
+
+    <!-- Top-Right About Trigger -->
+    <nav aria-label="Primary Navigation" class="flex items-center gap-3 sm:gap-5 shrink-0">
+      <button
+        type="button"
+        data-open-modal="about"
+        aria-label="About Sean MT"
+        class="text-2xl sm:text-3xl scale-[1.25] sm:scale-[1.2] origin-right text-zinc-300 hover:text-white transition-colors duration-300 p-1.5 rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-zinc-500"
+      >
+        &#9822;
+      </button>
+    </nav>
+  </header>
+
+  <!-- =====================================================================
+       MAIN GALLERY VIEWPORT: Quiet, Full-Attention Photography Stage
+       ===================================================================== -->
+  <main id="gallery-main" class="flex-1 min-h-0 w-full flex flex-col items-center justify-center px-4 sm:px-10 py-2 sm:py-4 overflow-hidden">
+    <div id="gallery-frame-wrapper" class="w-full max-w-[1120px] xl:max-w-[1240px] max-h-full flex flex-col items-center justify-center transition-all duration-300">
+      <!-- Dual Side-by-Side Image Stages (collapses to 1 carousel on narrow horizontal viewports) -->
+      <div id="gallery-dual-row" class="w-full flex flex-row items-center justify-center gap-3 sm:gap-5 shrink-0">
+        <div
+          id="gallery-stage-left"
+          class="relative flex-1 aspect-[3/2] bg-charcoal rounded-lg overflow-hidden border border-white/[0.06] shadow-[0_24px_80px_rgba(0,0,0,0.75)] select-none"
+          data-gallery-stage
+        >
+          <!-- Left carousel slides injected dynamically -->
+        </div>
+
+        <div
+          id="gallery-stage-right"
+          class="relative flex-1 aspect-[3/2] bg-charcoal rounded-lg overflow-hidden border border-white/[0.06] shadow-[0_24px_80px_rgba(0,0,0,0.75)] select-none"
+          data-gallery-stage
+        >
+          <!-- Right carousel slides injected dynamically -->
+        </div>
+      </div>
+
+      <!-- Single Shared Progress Line & Slide Counter -->
+      <div id="gallery-controls" class="mt-3 sm:mt-4 w-full flex items-center justify-between gap-6 px-0.5 shrink-0">
+        <div class="flex-1 h-[1px] bg-white/[0.08] overflow-hidden rounded-full">
+          <div id="slide-progress" class="h-full w-full bg-zinc-400/70"></div>
+        </div>
+        <div id="photo-index" class="text-[10px] tracking-[0.22em] text-zinc-500 tabular-nums shrink-0">
+          01 / 05 &bull; 02 / 05
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       MINIMALIST FOOTER: Copyright & External Journal Link
+       ===================================================================== -->
+  <footer class="w-full px-6 sm:px-12 pb-4 sm:pb-6 pt-2 sm:pt-3 flex items-center justify-between gap-4 text-[9px] tracking-[0.2em] uppercase text-zinc-500 shrink-0">
+    <span>&copy; 2027 SeanMT.com</span>
+    <a
+      href="https://dead.camera"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="hover:text-zinc-300 transition-colors duration-300"
+    >
+      DEAD.CAMERA
+    </a>
+  </footer>
+
+  <!-- Default Statcounter code for Sean MT
+  http://www.SeanMT.com -->
+  <script type="text/javascript">
+  var sc_project=2286860;
+  var sc_invisible=1;
+  var sc_security="b238412d";
+  </script>
+  <script type="text/javascript"
+  src="https://www.statcounter.com/counter/counter.js"
+  async></script>
+  <noscript><div class="statcounter"><a title="Web Analytics"
+  href="https://statcounter.com/" target="_blank"><img
+  class="statcounter"
+  src="https://c.statcounter.com/2286860/0/b238412d/1/"
+  alt="Web Analytics"
+  referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
+  <!-- End of Statcounter Code -->
+
+  <!-- =====================================================================
+       ABOUT OVERLAY MODAL
+       ===================================================================== -->
+  <div
+    id="modal-about"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="about-title"
+    class="overlay-panel fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
+  >
+    <div class="relative w-full max-w-xl bg-charcoal/95 border border-white/[0.08] rounded-xl p-6 sm:p-10 shadow-2xl">
+      <div class="flex items-start justify-between gap-4 mb-6">
+        <div id="about-title" class="min-w-0">
+          <h2 class="font-graffiti uppercase text-xl sm:text-3xl leading-tight tracking-[-0.06em] text-zinc-100 break-all sm:break-normal">
+            <a
+              href="mailto:hello@seanmt.com"
+              class="hover:text-white transition-colors duration-300 focus:outline-none focus-visible:ring-1 focus-visible:ring-zinc-500 rounded"
+            >
+              hello@seanmt.com
+            </a>
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          data-close-modal
+          aria-label="Close About overlay"
+          class="text-xs tracking-[0.2em] uppercase text-zinc-400 hover:text-white transition-colors py-1 px-1 shrink-0 rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-zinc-500"
+        >
+          Close &times;
+        </button>
+      </div>
+
+      <div class="space-y-4 text-sm leading-relaxed text-zinc-400 font-light">
+        <p>
+          Sean MT is a street-focused photographer based in Toronto, Canada.
+        </p>
+      </div>
+
+      <div class="mt-8 pt-6 border-t border-white/[0.06] grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+        <div>
+          <span class="block text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-1">CM</span>
+          <span class="block text-zinc-300 mt-0.5">Nf7#</span>
+        </div>
+        <div>
+          <span class="block text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-1">IG</span>
+          <a
+            href="https://instagram.com/seanmt"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-zinc-300 hover:text-white transition-colors duration-300"
+          >
+            @seanmt
+          </a>
+        </div>
+        <div>
+          <span class="block text-[10px] tracking-[0.2em] uppercase text-zinc-500 mb-1">Journal</span>
+          <a
+            href="https://dead.camera"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-zinc-300 hover:text-white transition-colors duration-300"
+          >
+            dead.camera
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       PORTFOLIO CONFIGURATION & AUTOMATIC ROTATION ENGINE
+       ===================================================================== -->
+  <script>
+    const PORTFOLIO_CONFIG = {
+      // Time each photograph remains visible before smoothly crossfading (in ms)
+      ROTATION_INTERVAL_MS: 5500,
+
+      // Street photographs from GitHub repository
+      CURATED_PHOTOS: [
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/001.jpg',
+          alt: 'Street scene photograph 1'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/002.jpg',
+          alt: 'Street scene photograph 2'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/003.jpg',
+          alt: 'Street scene photograph 3'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/004.jpg',
+          alt: 'Street scene photograph 4'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/005.jpg',
+          alt: 'Street scene photograph 5'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/006.jpg',
+          alt: 'Street scene photograph 6'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/007.jpg',
+          alt: 'Street scene photograph 7'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/008.jpg',
+          alt: 'Street scene photograph 8'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/009.jpg',
+          alt: 'Street scene photograph 9'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/010.jpg',
+          alt: 'Street scene photograph 10'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/011.jpg',
+          alt: 'Street scene photograph 11'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/012.jpg',
+          alt: 'Street scene photograph 12'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/013.jpg',
+          alt: 'Street scene photograph 13'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/014.jpg',
+          alt: 'Street scene photograph 14'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/015.jpg',
+          alt: 'Street scene photograph 15'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/016.jpg',
+          alt: 'Street scene photograph 16'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/017.jpg',
+          alt: 'Street scene photograph 17'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/018.jpg',
+          alt: 'Street scene photograph 18'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/019.jpg',
+          alt: 'Street scene photograph 19'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/020.jpg',
+          alt: 'Street scene photograph 20'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/021.jpg',
+          alt: 'Street scene photograph 21'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/022.jpg',
+          alt: 'Street scene photograph 22'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/023.jpg',
+          alt: 'Street scene photograph 23'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/024.jpg',
+          alt: 'Street scene photograph 24'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/025.jpg',
+          alt: 'Street scene photograph 25'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/026.jpg',
+          alt: 'Street scene photograph 26'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/027.jpg',
+          alt: 'Street scene photograph 27'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/028.jpg',
+          alt: 'Street scene photograph 28'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/029.jpg',
+          alt: 'Street scene photograph 29'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/030.jpg',
+          alt: 'Street scene photograph 30'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/031.jpg',
+          alt: 'Street scene photograph 31'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/032.jpg',
+          alt: 'Street scene photograph 32'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/033.jpg',
+          alt: 'Street scene photograph 33'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/034.jpg',
+          alt: 'Street scene photograph 34'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/035.jpg',
+          alt: 'Street scene photograph 35'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/036.jpg',
+          alt: 'Street scene photograph 36'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/037.jpg',
+          alt: 'Street scene photograph 37'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/038.jpg',
+          alt: 'Street scene photograph 38'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/039.jpg',
+          alt: 'Street scene photograph 39'
+        },
+        {
+          src: 'https://raw.githubusercontent.com/seanmt/mt/refs/heads/main/img/040.jpg',
+          alt: 'Street scene photograph 40'
+        }
+      ]
+    };
+
+    /**
+     * Initializes two side-by-side carousels that cycle randomly through the list
+     * and synchronize to a single shared progress bar.
+     */
+    class AmbientPortfolioGallery {
+      constructor(config) {
+        this.photos = config.CURATED_PHOTOS;
+        this.intervalMs = config.ROTATION_INTERVAL_MS;
+        this.timerId = null;
+
+        this.leftStageEl = document.getElementById('gallery-stage-left');
+        this.rightStageEl = document.getElementById('gallery-stage-right');
+        this.indexEl = document.getElementById('photo-index');
+        this.progressEl = document.getElementById('slide-progress');
+
+        this.carousels = [
+          {
+            stageEl: this.leftStageEl,
+            slideElements: [],
+            currentIndex: 0
+          },
+          {
+            stageEl: this.rightStageEl,
+            slideElements: [],
+            currentIndex: this.photos.length > 1 ? 1 : 0
+          }
+        ];
+
+        document.documentElement.style.setProperty('--interval-duration', `${this.intervalMs}ms`);
+
+        this.init();
+      }
+
+      /**
+       * Picks a random photo index from the list, avoiding repeating the current index
+       * when multiple photos are available, and optionally avoiding another active index.
+       */
+      pickRandomIndex(currentIndex, excludeIndex = -1) {
+        if (!this.photos || this.photos.length === 0) return 0;
+        if (this.photos.length === 1) return 0;
+
+        const candidates = [];
+        for (let i = 0; i < this.photos.length; i++) {
+          if (i !== currentIndex && i !== excludeIndex) {
+            candidates.push(i);
+          }
+        }
+
+        // Fallback to any index other than currentIndex if only 2 photos exist
+        if (candidates.length === 0) {
+          for (let i = 0; i < this.photos.length; i++) {
+            if (i !== currentIndex) candidates.push(i);
+          }
+        }
+
+        const randomPos = Math.floor(Math.random() * candidates.length);
+        return candidates[randomPos];
+      }
+
+      init() {
+        try {
+          if (!this.photos || this.photos.length === 0) return;
+
+          // Pick initial distinct random indices when possible
+          const firstLeft = Math.floor(Math.random() * this.photos.length);
+          const firstRight = this.pickRandomIndex(firstLeft, firstLeft);
+          this.carousels[0].currentIndex = firstLeft;
+          this.carousels[1].currentIndex = firstRight;
+
+          this.carousels.forEach((carousel, cIdx) => {
+            if (!carousel.stageEl) return;
+
+            this.photos.forEach((photo, idx) => {
+              const img = document.createElement('img');
+              img.src = photo.src;
+              img.alt = `${photo.alt || `Photograph ${idx + 1}`} (Panel ${cIdx + 1})`;
+              img.className = 'photo-slide';
+              img.draggable = false;
+              img.loading = idx === carousel.currentIndex ? 'eager' : 'lazy';
+
+              img.onerror = () => {
+                img.src = `https://placehold.co/1600x1000/121215/71717a?text=${encodeURIComponent(`Frame ${idx + 1}`)}`;
+              };
+
+              if (idx === carousel.currentIndex) {
+                img.classList.add('is-active');
+              }
+
+              carousel.stageEl.appendChild(img);
+              carousel.slideElements.push(img);
+            });
+          });
+
+          this.updateMetadata();
+          this.restartProgressBar();
+          this.startAutoRotation();
+          this.fitStageToViewport();
+        } catch (error) {
+          console.error('Error initializing portfolio gallery:', error);
+        }
+      }
+
+      /**
+       * Dynamically scales both 3:2 gallery stages side-by-side to fit inside the
+       * available viewport area so header, carousels, progress bar, and footer never scroll.
+       */
+      fitStageToViewport() {
+        try {
+          const mainEl = document.getElementById('gallery-main');
+          const wrapperEl = document.getElementById('gallery-frame-wrapper');
+          const dualRowEl = document.getElementById('gallery-dual-row');
+          const controlsEl = document.getElementById('gallery-controls');
+          if (!mainEl || !wrapperEl || !dualRowEl || !this.leftStageEl || !this.rightStageEl) return;
+
+          const aspectRatio = 3 / 2;
+          const mainRect = mainEl.getBoundingClientRect();
+          const mainStyle = window.getComputedStyle(mainEl);
+          const padX = (parseFloat(mainStyle.paddingLeft) || 0) + (parseFloat(mainStyle.paddingRight) || 0);
+          const padY = (parseFloat(mainStyle.paddingTop) || 0) + (parseFloat(mainStyle.paddingBottom) || 0);
+
+          const rowStyle = window.getComputedStyle(dualRowEl);
+          const gapPx = parseFloat(rowStyle.gap) || 12;
+
+          const controlsHeight = controlsEl ? controlsEl.getBoundingClientRect().height + 16 : 32;
+          const availWidth = Math.max(200, mainRect.width - padX);
+          const availHeight = Math.max(120, mainRect.height - padY - controlsHeight);
+
+          const maxWrapperWidth = window.innerWidth >= 1280 ? 1240 : 1120;
+          const totalWidthCap = Math.min(availWidth, maxWrapperWidth);
+
+          // Each panel takes half the width (minus gap) and has height = panelWidth / (3/2)
+          const panelWidthFromWidth = Math.max(80, (totalWidthCap - gapPx) / 2);
+          const panelWidthFromHeight = Math.max(80, availHeight * aspectRatio);
+          const fittedPanelWidth = Math.min(panelWidthFromWidth, panelWidthFromHeight);
+          const fittedPanelHeight = fittedPanelWidth / aspectRatio;
+          const fittedTotalWidth = fittedPanelWidth * 2 + gapPx;
+
+          wrapperEl.style.width = `${Math.round(fittedTotalWidth)}px`;
+          dualRowEl.style.width = `${Math.round(fittedTotalWidth)}px`;
+          this.leftStageEl.style.width = `${Math.round(fittedPanelWidth)}px`;
+          this.leftStageEl.style.height = `${Math.round(fittedPanelHeight)}px`;
+          this.rightStageEl.style.width = `${Math.round(fittedPanelWidth)}px`;
+          this.rightStageEl.style.height = `${Math.round(fittedPanelHeight)}px`;
+        } catch (error) {
+          console.error('Error fitting stage to viewport:', error);
+        }
+      }
+
+      updateMetadata() {
+        const formattedTotal = String(this.photos.length).padStart(2, '0');
+        const leftNum = String(this.carousels[0].currentIndex + 1).padStart(2, '0');
+        const rightNum = String(this.carousels[1].currentIndex + 1).padStart(2, '0');
+        if (this.isSingleCarouselMode()) {
+          this.indexEl.textContent = `${leftNum} / ${formattedTotal}`;
+        } else {
+          this.indexEl.textContent = `${leftNum} / ${formattedTotal} · ${rightNum} / ${formattedTotal}`;
+        }
+      }
+
+      isSingleCarouselMode() {
+        return window.innerWidth < 768;
+      }
+
+      /**
+       * Dynamically scales 1 carousel on narrow viewports or 2 side-by-side 3:2 gallery
+       * stages on wider viewports so everything stays within 100dvh with zero scrolling.
+       */
+      fitStageToViewport() {
+        try {
+          const mainEl = document.getElementById('gallery-main');
+          const wrapperEl = document.getElementById('gallery-frame-wrapper');
+          const dualRowEl = document.getElementById('gallery-dual-row');
+          const controlsEl = document.getElementById('gallery-controls');
+          if (!mainEl || !wrapperEl || !dualRowEl || !this.leftStageEl || !this.rightStageEl) return;
+
+          const singleMode = this.isSingleCarouselMode();
+          this.rightStageEl.style.display = singleMode ? 'none' : '';
+
+          const aspectRatio = 3 / 2;
+          const mainRect = mainEl.getBoundingClientRect();
+          const mainStyle = window.getComputedStyle(mainEl);
+          const padX = (parseFloat(mainStyle.paddingLeft) || 0) + (parseFloat(mainStyle.paddingRight) || 0);
+          const padY = (parseFloat(mainStyle.paddingTop) || 0) + (parseFloat(mainStyle.paddingBottom) || 0);
+
+          const rowStyle = window.getComputedStyle(dualRowEl);
+          const gapPx = singleMode ? 0 : (parseFloat(rowStyle.gap) || 12);
+
+          const controlsHeight = controlsEl ? controlsEl.getBoundingClientRect().height + 16 : 32;
+          const availWidth = Math.max(200, mainRect.width - padX);
+          const availHeight = Math.max(120, mainRect.height - padY - controlsHeight);
+
+          const maxWrapperWidth = window.innerWidth >= 1280 ? 1240 : 1120;
+          const totalWidthCap = Math.min(availWidth, maxWrapperWidth);
+
+          if (singleMode) {
+            const panelWidthFromWidth = Math.max(120, totalWidthCap);
+            const panelWidthFromHeight = Math.max(120, availHeight * aspectRatio);
+            const fittedPanelWidth = Math.min(panelWidthFromWidth, panelWidthFromHeight);
+            const fittedPanelHeight = fittedPanelWidth / aspectRatio;
+
+            wrapperEl.style.width = `${Math.round(fittedPanelWidth)}px`;
+            dualRowEl.style.width = `${Math.round(fittedPanelWidth)}px`;
+            this.leftStageEl.style.width = `${Math.round(fittedPanelWidth)}px`;
+            this.leftStageEl.style.height = `${Math.round(fittedPanelHeight)}px`;
+          } else {
+            // Each panel takes half the width (minus gap) and has height = panelWidth / (3/2)
+            const panelWidthFromWidth = Math.max(80, (totalWidthCap - gapPx) / 2);
+            const panelWidthFromHeight = Math.max(80, availHeight * aspectRatio);
+            const fittedPanelWidth = Math.min(panelWidthFromWidth, panelWidthFromHeight);
+            const fittedPanelHeight = fittedPanelWidth / aspectRatio;
+            const fittedTotalWidth = fittedPanelWidth * 2 + gapPx;
+
+            wrapperEl.style.width = `${Math.round(fittedTotalWidth)}px`;
+            dualRowEl.style.width = `${Math.round(fittedTotalWidth)}px`;
+            this.leftStageEl.style.width = `${Math.round(fittedPanelWidth)}px`;
+            this.leftStageEl.style.height = `${Math.round(fittedPanelHeight)}px`;
+            this.rightStageEl.style.width = `${Math.round(fittedPanelWidth)}px`;
+            this.rightStageEl.style.height = `${Math.round(fittedPanelHeight)}px`;
+          }
+
+          this.updateMetadata();
+        } catch (error) {
+          console.error('Error fitting stage to viewport:', error);
+        }
+      }
+
+      restartProgressBar() {
+        if (!this.progressEl) return;
+        this.progressEl.classList.remove('progress-bar-animate');
+        void this.progressEl.offsetWidth;
+        this.progressEl.classList.add('progress-bar-animate');
+      }
+
+      transitionCarouselSlide(carousel, nextIndex) {
+        const previousIndex = carousel.currentIndex;
+        if (nextIndex === previousIndex) return;
+
+        carousel.currentIndex = nextIndex;
+        const prevSlide = carousel.slideElements[previousIndex];
+        const nextSlide = carousel.slideElements[nextIndex];
+
+        if (prevSlide) {
+          prevSlide.classList.remove('is-active');
+          prevSlide.classList.add('is-exiting');
+          setTimeout(() => {
+            prevSlide.classList.remove('is-exiting');
+          }, 3950);
+        }
+
+        if (nextSlide) {
+          nextSlide.classList.remove('is-exiting');
+          nextSlide.classList.add('is-active');
+        }
+      }
+
+      advanceSlide() {
+        const singleMode = this.isSingleCarouselMode();
+        const leftNext = singleMode
+          ? this.pickRandomIndex(this.carousels[0].currentIndex, -1)
+          : this.pickRandomIndex(this.carousels[0].currentIndex, this.carousels[1].currentIndex);
+
+        this.transitionCarouselSlide(this.carousels[0], leftNext);
+
+        if (!singleMode) {
+          const rightNext = this.pickRandomIndex(this.carousels[1].currentIndex, leftNext);
+          // Stagger right carousel slightly after left starts fading, while overlapping the fade
+          setTimeout(() => {
+            this.transitionCarouselSlide(this.carousels[1], rightNext);
+          }, 950);
+        }
+
+        this.updateMetadata();
+        this.restartProgressBar();
+      }
+
+      startAutoRotation() {
+        if (this.timerId) clearInterval(this.timerId);
+        this.timerId = setInterval(() => {
+          this.advanceSlide();
+        }, this.intervalMs);
+      }
+    }
+
+    /**
+     * Initializes About overlay modal
+     */
+    function initOverlaysAndForms() {
+      try {
+        const openButtons = document.querySelectorAll('[data-open-modal]');
+        const closeButtons = document.querySelectorAll('[data-close-modal]');
+        const modals = document.querySelectorAll('.overlay-panel');
+
+        const openModal = (modalId) => {
+          const modal = document.getElementById(`modal-${modalId}`);
+          if (modal) {
+            modal.classList.add('is-open');
+          }
+        };
+
+        const closeAllModals = () => {
+          modals.forEach((modal) => {
+            modal.classList.remove('is-open');
+          });
+        };
+
+        openButtons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetModal = btn.getAttribute('data-open-modal');
+            if (targetModal) {
+              openModal(targetModal);
+            }
+          });
+        });
+
+        closeButtons.forEach((btn) => {
+          btn.addEventListener('click', closeAllModals);
+        });
+
+        modals.forEach((modal) => {
+          modal.addEventListener('click', (event) => {
+            if (event.target === modal) {
+              closeAllModals();
+            }
+          });
+        });
+
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') {
+            closeAllModals();
+          }
+        });
+      } catch (error) {
+        console.error('Error initializing overlays:', error);
+      }
+    }
+
+    /**
+     * Blocks browser context menu and displays "© 2027 SeanMT.com" on right-click over gallery stages
+     */
+    function initImageRightClickTooltip() {
+      try {
+        const stageEls = document.querySelectorAll('[data-gallery-stage]');
+
+        const tooltipEl = document.createElement('div');
+        tooltipEl.className = 'context-copyright-tooltip';
+        tooltipEl.setAttribute('role', 'status');
+        tooltipEl.setAttribute('aria-live', 'polite');
+        tooltipEl.textContent = '© 2027 SeanMT.com';
+        document.body.appendChild(tooltipEl);
+
+        let hideTimeoutId = null;
+
+        const hideTooltip = () => {
+          tooltipEl.classList.remove('is-visible');
+        };
+
+        document.addEventListener('contextmenu', (event) => {
+          event.preventDefault();
+
+          const clickedStage = Array.from(stageEls).some((el) => el.contains(event.target));
+          if (!clickedStage) {
+            hideTooltip();
+            return;
+          }
+
+          const offsetX = 12;
+          const offsetY = 12;
+          tooltipEl.style.left = `${event.clientX + offsetX}px`;
+          tooltipEl.style.top = `${event.clientY + offsetY}px`;
+          tooltipEl.classList.add('is-visible');
+
+          const rect = tooltipEl.getBoundingClientRect();
+          const maxLeft = window.innerWidth - rect.width - 10;
+          const maxTop = window.innerHeight - rect.height - 10;
+          const clampedLeft = Math.max(10, Math.min(event.clientX + offsetX, maxLeft));
+          const clampedTop = Math.max(10, Math.min(event.clientY + offsetY, maxTop));
+
+          tooltipEl.style.left = `${clampedLeft}px`;
+          tooltipEl.style.top = `${clampedTop}px`;
+
+          if (hideTimeoutId) clearTimeout(hideTimeoutId);
+          hideTimeoutId = setTimeout(hideTooltip, 2200);
+        });
+
+        document.addEventListener('click', hideTooltip);
+        window.addEventListener('scroll', hideTooltip, { passive: true });
+        window.addEventListener('resize', hideTooltip);
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') hideTooltip();
+        });
+      } catch (error) {
+        console.error('Error initializing right-click tooltip:', error);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const gallery = new AmbientPortfolioGallery(PORTFOLIO_CONFIG);
+      initOverlaysAndForms();
+      initImageRightClickTooltip();
+
+      let resizeRafId = null;
+      const scheduleFit = () => {
+        if (resizeRafId) cancelAnimationFrame(resizeRafId);
+        resizeRafId = requestAnimationFrame(() => {
+          gallery.fitStageToViewport();
+        });
+      };
+
+      window.addEventListener('resize', scheduleFit, { passive: true });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', scheduleFit, { passive: true });
+      }
+    });
+  </script>
+</body>
 </html>
