@@ -179,6 +179,14 @@
         >
           <!-- Right carousel slides injected dynamically -->
         </div>
+
+        <div
+          id="gallery-stage-third"
+          class="relative flex-1 aspect-[3/2] bg-charcoal rounded-lg overflow-hidden border border-white/[0.06] shadow-[0_24px_80px_rgba(0,0,0,0.75)] select-none"
+          data-gallery-stage
+        >
+          <!-- Third carousel slides injected dynamically -->
+        </div>
       </div>
 
       <!-- Single Shared Progress Line & Slide Counter -->
@@ -481,6 +489,7 @@
 
         this.leftStageEl = document.getElementById('gallery-stage-left');
         this.rightStageEl = document.getElementById('gallery-stage-right');
+        this.thirdStageEl = document.getElementById('gallery-stage-third');
         this.indexEl = document.getElementById('photo-index');
         this.progressEl = document.getElementById('slide-progress');
 
@@ -493,9 +502,22 @@
           {
             stageEl: this.rightStageEl,
             slideElements: [],
-            currentIndex: this.photos.length > 1 ? 1 : 0
+            currentIndex: 0
+          },
+          {
+            stageEl: this.thirdStageEl,
+            slideElements: [],
+            currentIndex: 0
           }
         ];
+
+        // Alternating cycle fade orders for multi-carousel mode:
+        // Cycle 0: forward stagger | Cycle 1: reverse stagger
+        this.cycleFadeOrders = [
+          [0, 1, 2],
+          [2, 1, 0]
+        ];
+        this.cycleCount = 0;
 
         document.documentElement.style.setProperty('--interval-duration', `${this.intervalMs}ms`);
 
@@ -504,20 +526,23 @@
 
       /**
        * Picks a random photo index from the list, avoiding repeating the current index
-       * when multiple photos are available, and optionally avoiding another active index.
+       * when multiple photos are available, and optionally avoiding other active indices.
        */
-      pickRandomIndex(currentIndex, excludeIndex = -1) {
+      pickRandomIndex(currentIndex, excludeIndices = []) {
         if (!this.photos || this.photos.length === 0) return 0;
         if (this.photos.length === 1) return 0;
 
+        const excluded = new Set(Array.isArray(excludeIndices) ? excludeIndices : [excludeIndices]);
+        excluded.delete(currentIndex);
+
         const candidates = [];
         for (let i = 0; i < this.photos.length; i++) {
-          if (i !== currentIndex && i !== excludeIndex) {
+          if (i !== currentIndex && !excluded.has(i)) {
             candidates.push(i);
           }
         }
 
-        // Fallback to any index other than currentIndex if only 2 photos exist
+        // Fallback to any index other than currentIndex if the pool is too small
         if (candidates.length === 0) {
           for (let i = 0; i < this.photos.length; i++) {
             if (i !== currentIndex) candidates.push(i);
@@ -534,9 +559,11 @@
 
           // Pick initial distinct random indices when possible
           const firstLeft = Math.floor(Math.random() * this.photos.length);
-          const firstRight = this.pickRandomIndex(firstLeft, firstLeft);
+          const firstRight = this.pickRandomIndex(firstLeft, [firstLeft]);
+          const firstThird = this.pickRandomIndex(firstRight, [firstLeft, firstRight]);
           this.carousels[0].currentIndex = firstLeft;
           this.carousels[1].currentIndex = firstRight;
+          this.carousels[2].currentIndex = firstThird;
 
           this.carousels.forEach((carousel, cIdx) => {
             if (!carousel.stageEl) return;
@@ -619,22 +646,44 @@
 
       updateMetadata() {
         const formattedTotal = String(this.photos.length).padStart(2, '0');
-        const leftNum = String(this.carousels[0].currentIndex + 1).padStart(2, '0');
-        const rightNum = String(this.carousels[1].currentIndex + 1).padStart(2, '0');
-        if (this.isSingleCarouselMode()) {
-          this.indexEl.textContent = `${leftNum} / ${formattedTotal}`;
-        } else {
-          this.indexEl.textContent = `${leftNum} / ${formattedTotal} · ${rightNum} / ${formattedTotal}`;
+        const count = this.getActiveCarouselCount();
+        const parts = [];
+        for (let i = 0; i < count; i++) {
+          const num = String(this.carousels[i].currentIndex + 1).padStart(2, '0');
+          parts.push(`${num} / ${formattedTotal}`);
         }
+        this.indexEl.textContent = parts.join(' · ');
       }
 
       isSingleCarouselMode() {
-        return window.innerWidth < 768;
+        return this.getActiveCarouselCount() === 1;
       }
 
       /**
-       * Dynamically scales 1 carousel on narrow viewports or 2 side-by-side 3:2 gallery
-       * stages on wider viewports so everything stays within 100dvh with zero scrolling.
+       * Determines how many 3:2 carousels fit comfortably side-by-side in the
+       * current viewport (2 on normal 1920x1080 / 16:9 aspect ratio, 3 when wider,
+       * and 1 on narrow/mobile viewports).
+       */
+      getActiveCarouselCount() {
+        const width = window.innerWidth;
+        const height = Math.max(1, window.innerHeight);
+        if (width < 768) return 1;
+
+        // Standard 1920x1080 (16:9 = ~1.778) and matching 16:9 / 2K aspect ratios
+        // stay at 2 carousels; only noticeably wider aspect ratios add the 3rd.
+        const viewportRatio = width / height;
+        const standard16By9Ratio = 16 / 9;
+
+        if (viewportRatio > standard16By9Ratio * 1.12) {
+          return 3;
+        }
+
+        return 2;
+      }
+
+      /**
+       * Dynamically scales 1, 2, or 3 side-by-side 3:2 gallery stages so everything
+       * stays within 100dvh with zero scrolling.
        */
       fitStageToViewport() {
         try {
@@ -642,10 +691,11 @@
           const wrapperEl = document.getElementById('gallery-frame-wrapper');
           const dualRowEl = document.getElementById('gallery-dual-row');
           const controlsEl = document.getElementById('gallery-controls');
-          if (!mainEl || !wrapperEl || !dualRowEl || !this.leftStageEl || !this.rightStageEl) return;
+          if (!mainEl || !wrapperEl || !dualRowEl || !this.leftStageEl || !this.rightStageEl || !this.thirdStageEl) return;
 
-          const singleMode = this.isSingleCarouselMode();
-          this.rightStageEl.style.display = singleMode ? 'none' : '';
+          const activeCount = this.getActiveCarouselCount();
+          this.rightStageEl.style.display = activeCount >= 2 ? '' : 'none';
+          this.thirdStageEl.style.display = activeCount >= 3 ? '' : 'none';
 
           const aspectRatio = 3 / 2;
           const mainRect = mainEl.getBoundingClientRect();
@@ -654,39 +704,29 @@
           const padY = (parseFloat(mainStyle.paddingTop) || 0) + (parseFloat(mainStyle.paddingBottom) || 0);
 
           const rowStyle = window.getComputedStyle(dualRowEl);
-          const gapPx = singleMode ? 0 : (parseFloat(rowStyle.gap) || 12);
+          const gapPx = activeCount > 1 ? (parseFloat(rowStyle.gap) || 12) : 0;
 
           const controlsHeight = controlsEl ? controlsEl.getBoundingClientRect().height + 16 : 32;
           const availWidth = Math.max(200, mainRect.width - padX);
           const availHeight = Math.max(120, mainRect.height - padY - controlsHeight);
 
-          const maxWrapperWidth = window.innerWidth >= 1280 ? 1240 : 1120;
+          const maxWrapperWidth = window.innerWidth >= 1440 ? 1560 : (window.innerWidth >= 1280 ? 1360 : 1120);
           const totalWidthCap = Math.min(availWidth, maxWrapperWidth);
 
-          if (singleMode) {
-            const panelWidthFromWidth = Math.max(120, totalWidthCap);
-            const panelWidthFromHeight = Math.max(120, availHeight * aspectRatio);
-            const fittedPanelWidth = Math.min(panelWidthFromWidth, panelWidthFromHeight);
-            const fittedPanelHeight = fittedPanelWidth / aspectRatio;
+          const panelWidthFromWidth = Math.max(80, (totalWidthCap - gapPx * (activeCount - 1)) / activeCount);
+          const panelWidthFromHeight = Math.max(80, availHeight * aspectRatio);
+          const fittedPanelWidth = Math.min(panelWidthFromWidth, panelWidthFromHeight);
+          const fittedPanelHeight = fittedPanelWidth / aspectRatio;
+          const fittedTotalWidth = fittedPanelWidth * activeCount + gapPx * (activeCount - 1);
 
-            wrapperEl.style.width = `${Math.round(fittedPanelWidth)}px`;
-            dualRowEl.style.width = `${Math.round(fittedPanelWidth)}px`;
-            this.leftStageEl.style.width = `${Math.round(fittedPanelWidth)}px`;
-            this.leftStageEl.style.height = `${Math.round(fittedPanelHeight)}px`;
-          } else {
-            // Each panel takes half the width (minus gap) and has height = panelWidth / (3/2)
-            const panelWidthFromWidth = Math.max(80, (totalWidthCap - gapPx) / 2);
-            const panelWidthFromHeight = Math.max(80, availHeight * aspectRatio);
-            const fittedPanelWidth = Math.min(panelWidthFromWidth, panelWidthFromHeight);
-            const fittedPanelHeight = fittedPanelWidth / aspectRatio;
-            const fittedTotalWidth = fittedPanelWidth * 2 + gapPx;
+          wrapperEl.style.width = `${Math.round(fittedTotalWidth)}px`;
+          dualRowEl.style.width = `${Math.round(fittedTotalWidth)}px`;
 
-            wrapperEl.style.width = `${Math.round(fittedTotalWidth)}px`;
-            dualRowEl.style.width = `${Math.round(fittedTotalWidth)}px`;
-            this.leftStageEl.style.width = `${Math.round(fittedPanelWidth)}px`;
-            this.leftStageEl.style.height = `${Math.round(fittedPanelHeight)}px`;
-            this.rightStageEl.style.width = `${Math.round(fittedPanelWidth)}px`;
-            this.rightStageEl.style.height = `${Math.round(fittedPanelHeight)}px`;
+          for (let i = 0; i < this.carousels.length; i++) {
+            const el = this.carousels[i].stageEl;
+            if (!el) continue;
+            el.style.width = `${Math.round(fittedPanelWidth)}px`;
+            el.style.height = `${Math.round(fittedPanelHeight)}px`;
           }
 
           this.updateMetadata();
@@ -725,19 +765,38 @@
       }
 
       advanceSlide() {
-        const singleMode = this.isSingleCarouselMode();
-        const leftNext = singleMode
-          ? this.pickRandomIndex(this.carousels[0].currentIndex, -1)
-          : this.pickRandomIndex(this.carousels[0].currentIndex, this.carousels[1].currentIndex);
+        const activeCount = this.getActiveCarouselCount();
 
-        this.transitionCarouselSlide(this.carousels[0], leftNext);
+        if (activeCount === 1) {
+          const nextIdx = this.pickRandomIndex(this.carousels[0].currentIndex, []);
+          this.transitionCarouselSlide(this.carousels[0], nextIdx);
+        } else {
+          const baseOrder = this.cycleFadeOrders[this.cycleCount % this.cycleFadeOrders.length];
+          this.cycleCount = (this.cycleCount + 1) % this.cycleFadeOrders.length;
+          const activeOrder = baseOrder.filter((idx) => idx < activeCount);
 
-        if (!singleMode) {
-          const rightNext = this.pickRandomIndex(this.carousels[1].currentIndex, leftNext);
-          // Stagger right carousel slightly after left starts fading, while overlapping the fade
-          setTimeout(() => {
-            this.transitionCarouselSlide(this.carousels[1], rightNext);
-          }, 950);
+          const getExcludedIndices = (targetIdx) => {
+            const excluded = [];
+            for (let i = 0; i < activeCount; i++) {
+              if (i !== targetIdx) {
+                excluded.push(this.carousels[i].currentIndex);
+              }
+            }
+            return excluded;
+          };
+
+          activeOrder.forEach((carouselIdx, step) => {
+            const delayMs = step * 950;
+            setTimeout(() => {
+              if (carouselIdx >= this.getActiveCarouselCount()) return;
+              const nextIdx = this.pickRandomIndex(
+                this.carousels[carouselIdx].currentIndex,
+                getExcludedIndices(carouselIdx)
+              );
+              this.transitionCarouselSlide(this.carousels[carouselIdx], nextIdx);
+              this.updateMetadata();
+            }, delayMs);
+          });
         }
 
         this.updateMetadata();
