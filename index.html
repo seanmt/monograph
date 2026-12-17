@@ -670,11 +670,11 @@
         if (width < 768) return 1;
 
         // Standard 1920x1080 (16:9 = ~1.778) and matching 16:9 / 2K aspect ratios
-        // stay at 2 carousels; only noticeably wider aspect ratios add the 3rd.
+        // stay at 2 carousels; only wider aspect ratios add the 3rd.
         const viewportRatio = width / height;
         const standard16By9Ratio = 16 / 9;
 
-        if (viewportRatio > standard16By9Ratio * 1.12) {
+        if (viewportRatio > standard16By9Ratio * 1.18) {
           return 3;
         }
 
@@ -712,7 +712,7 @@
 
           const maxWrapperWidth = activeCount >= 3
             ? Math.max(1800, availWidth)
-            : (window.innerWidth >= 1440 ? 1560 : (window.innerWidth >= 1280 ? 1360 : 1120));
+            : (activeCount === 2 ? Math.max(1680, availWidth) : (window.innerWidth >= 1440 ? 1560 : (window.innerWidth >= 1280 ? 1360 : 1120)));
           const totalWidthCap = Math.min(availWidth, maxWrapperWidth);
 
           const panelWidthFromWidth = Math.max(80, (totalWidthCap - gapPx * (activeCount - 1)) / activeCount);
