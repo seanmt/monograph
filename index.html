@@ -157,10 +157,10 @@
         type="button"
         data-open-modal="about"
         aria-label="About Sean MT"
-        class="group text-2xl sm:text-3xl scale-[1.25] sm:scale-[1.2] origin-right text-white p-1.5 rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-zinc-500"
+        class="group relative inline-flex items-center justify-center text-2xl sm:text-3xl scale-[1.25] sm:scale-[1.2] origin-right text-white p-1.5 rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-zinc-500"
       >
-        <span class="group-hover:hidden">&#9822;</span>
-        <span class="hidden group-hover:inline">&#9816;</span>
+        <span class="transition-opacity duration-1000 ease-in-out opacity-100 group-hover:opacity-0">&#9822;</span>
+        <span class="absolute inset-0 flex items-center justify-center transition-opacity duration-1000 ease-in-out opacity-0 group-hover:opacity-100">&#9816;</span>
       </button>
     </nav>
   </header>
