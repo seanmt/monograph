@@ -142,17 +142,15 @@
 </head>
 <body id="top" class="h-dvh max-h-dvh w-full overflow-hidden text-bone flex flex-col justify-between selection:bg-zinc-800 selection:text-white">
 
-  <!-- =====================================================================
-       MINIMALIST HEADER: Brand Mark & Understated Navigation
-       ===================================================================== -->
+  <!-- MINIMALIST HEADER: Brand Mark & Understated Navigation -->
   <header class="w-full px-5 sm:px-10 md:px-12 pt-5 sm:pt-7 pb-3 sm:pb-4 flex items-center justify-between gap-2 sm:gap-4 z-20 shrink-0">
-    <!-- Top-Left Brand Mark -->
-    <a href="#top" aria-label="Sean MT - Street Scenes" class="inline-flex items-baseline gap-2 sm:gap-3 text-zinc-200 hover:text-white transition-colors duration-300 focus:outline-none whitespace-nowrap shrink-0 origin-left scale-[0.88] sm:scale-[0.96] md:scale-[0.98]">
-      <span class="font-graffiti uppercase text-lg sm:text-xl leading-none tracking-[-0.08em] translate-y-[2.5px] whitespace-nowrap">
-        <span class="text-[1.24em] inline-block leading-none">S</span><span class="text-[0.78em] inline-block -translate-y-[0.06em]">EA</span><span class="text-[0.8em] inline-block leading-none -translate-y-[0.06em]">N</span> M<span class="text-[1.14em] inline-block leading-none">T</span>
+    <!-- Top-Left Brand Mark (revised leading S + tighter S-EA kerning) -->
+    <a href="#top" aria-label="Sean MT - Street Scenes" class="inline-flex items-baseline gap-2.5 sm:gap-3.5 text-zinc-200 hover:text-white transition-colors duration-300 focus:outline-none whitespace-nowrap shrink-0">
+      <span class="font-graffiti uppercase text-lg sm:text-xl leading-none tracking-[-0.05em] translate-y-[1px] whitespace-nowrap">
+        <span class="text-[1.28em] inline-block leading-none -mr-[0.08em]">S</span><span class="text-[0.84em] inline-block -translate-y-[0.04em]">EA</span><span class="text-[0.86em] inline-block leading-none -translate-y-[0.04em]">N</span><span class="inline-block w-[0.28em]"></span><span class="text-[1.14em] inline-block leading-none">M</span><span class="text-[1.08em] inline-block leading-none">T</span>
       </span>
       <span class="text-zinc-600 text-xs sm:text-sm shrink-0">&mdash;</span>
-      <span class="text-[11px] sm:text-xs tracking-[0.14em] sm:tracking-[0.2em] uppercase text-zinc-400 whitespace-nowrap">Street Scenes</span>
+      <span class="text-[11px] sm:text-xs tracking-[0.16em] sm:tracking-[0.22em] uppercase text-zinc-400 whitespace-nowrap">Street Scenes</span>
     </a>
 
     <!-- Top-Right About Trigger -->
@@ -169,36 +167,27 @@
     </nav>
   </header>
 
-  <!-- =====================================================================
-       MAIN GALLERY VIEWPORT: Quiet, Full-Attention Photography Stage
-       ===================================================================== -->
+  <!-- MAIN GALLERY VIEWPORT: Quiet, Full-Attention Photography Stage -->
   <main id="gallery-main" class="flex-1 min-h-0 w-full flex flex-col items-center justify-center px-4 sm:px-10 py-2 sm:py-4 overflow-hidden">
     <div id="gallery-frame-wrapper" class="w-full max-w-[1120px] xl:max-w-[1240px] max-h-full flex flex-col items-center justify-center transition-all duration-300">
-      <!-- Dual Side-by-Side Image Stages (collapses to 1 carousel on narrow horizontal viewports) -->
       <div id="gallery-dual-row" class="w-full flex flex-row items-center justify-center gap-3 sm:gap-5 shrink-0">
         <div
           id="gallery-stage-left"
           class="relative flex-1 aspect-[3/2] bg-charcoal rounded-lg overflow-hidden border border-white/[0.06] shadow-[0_24px_80px_rgba(0,0,0,0.75)] select-none"
           data-gallery-stage
-        >
-          <!-- Left carousel slides injected dynamically -->
-        </div>
+        ></div>
 
         <div
           id="gallery-stage-right"
           class="relative flex-1 aspect-[3/2] bg-charcoal rounded-lg overflow-hidden border border-white/[0.06] shadow-[0_24px_80px_rgba(0,0,0,0.75)] select-none"
           data-gallery-stage
-        >
-          <!-- Right carousel slides injected dynamically -->
-        </div>
+        ></div>
 
         <div
           id="gallery-stage-third"
           class="relative flex-1 aspect-[3/2] bg-charcoal rounded-lg overflow-hidden border border-white/[0.06] shadow-[0_24px_80px_rgba(0,0,0,0.75)] select-none"
           data-gallery-stage
-        >
-          <!-- Third carousel slides injected dynamically -->
-        </div>
+        ></div>
       </div>
 
       <!-- Single Shared Progress Line & Slide Counter -->
@@ -207,15 +196,13 @@
           <div id="slide-progress" class="h-full w-full bg-zinc-400/70"></div>
         </div>
         <div id="photo-index" class="text-[10px] tracking-[0.22em] text-zinc-500 tabular-nums shrink-0">
-          01 / 05 &bull; 02 / 05
+          01 / 40 &bull; 02 / 40
         </div>
       </div>
     </div>
   </main>
 
-  <!-- =====================================================================
-       MINIMALIST FOOTER: Copyright & External Journal Link
-       ===================================================================== -->
+  <!-- MINIMALIST FOOTER: Copyright & External Journal Link -->
   <footer class="w-full px-6 sm:px-12 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-2 sm:pt-3 flex items-center justify-between gap-4 text-[9px] tracking-[0.2em] uppercase text-zinc-500 shrink-0 bg-transparent">
     <span>&copy; 2027 SeanMT.com</span>
     <a
@@ -228,27 +215,7 @@
     </a>
   </footer>
 
-  <!-- Default Statcounter code for Sean MT
-  http://www.SeanMT.com -->
-  <script type="text/javascript">
-  var sc_project=2286860;
-  var sc_invisible=1;
-  var sc_security="b238412d";
-  </script>
-  <script type="text/javascript"
-  src="https://www.statcounter.com/counter/counter.js"
-  async></script>
-  <noscript><div class="statcounter"><a title="Web Analytics"
-  href="https://statcounter.com/" target="_blank"><img
-  class="statcounter"
-  src="https://c.statcounter.com/2286860/0/b238412d/1/"
-  alt="Web Analytics"
-  referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
-  <!-- End of Statcounter Code -->
-
-  <!-- =====================================================================
-       ABOUT OVERLAY MODAL
-       ===================================================================== -->
+  <!-- ABOUT OVERLAY MODAL -->
   <div
     id="modal-about"
     role="dialog"
@@ -316,57 +283,13 @@
     </div>
   </div>
 
-  <!-- =====================================================================
-       PORTFOLIO CONFIGURATION & AUTOMATIC ROTATION ENGINE
-       ===================================================================== -->
+  <!-- PORTFOLIO CONFIGURATION & AUTOMATIC ROTATION ENGINE -->
   <script>
     const PORTFOLIO_CONFIG = {
-      // Time each photograph remains visible before smoothly crossfading (in ms)
       ROTATION_INTERVAL_MS: 5500,
-
-      // Street photographs from GitHub repository
-      CURATED_PHOTOS: [
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/001.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/002.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/003.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/004.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/005.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/006.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/007.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/008.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/009.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/010.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/011.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/012.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/013.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/014.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/015.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/016.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/017.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/018.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/019.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/020.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/021.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/022.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/023.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/024.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/025.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/026.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/027.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/028.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/029.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/030.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/031.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/032.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/033.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/034.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/035.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/036.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/037.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/038.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/039.jpg' },
-        { src: 'https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/040.jpg' }
-      ]
+      CURATED_PHOTOS: Array.from({ length: 40 }, (_, i) => ({
+        src: `https://raw.githubusercontent.com/seanmt/monograph/refs/heads/main/img/${String(i + 1).padStart(3, '0')}.jpg`
+      }))
     };
 
     class AmbientPortfolioGallery {
